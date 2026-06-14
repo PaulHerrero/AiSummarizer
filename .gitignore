@@ -1,6 +1,8 @@
 .superpowers/
 .codex/
 design-assets/
+docs/
+tests/
 node_modules/
 *.log
 *.pem

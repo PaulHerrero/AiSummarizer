@@ -31,13 +31,7 @@
 
 ## 开发
 
-项目使用原生 HTML、CSS 和 JavaScript，无需构建步骤。
-
-```powershell
-npm test
-```
-
-加载扩展后，可在普通文章、长网页、受限页面和标签切换场景中进行手动验证。
+项目使用原生 HTML、CSS 和 JavaScript，无需构建步骤。加载扩展后，可在普通文章、长网页、受限页面和标签切换场景中进行手动验证。
 
 ## 项目结构
 
@@ -48,4 +42,3 @@ npm test
 - `ai-client.js`：OpenAI 兼容流式请求
 - `context-planner.js`：长文本上下文规划
 - `security.js`：设置校验与安全策略
-- `tests/`：Node.js 测试
