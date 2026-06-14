@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>页读</title>
+  <link rel="stylesheet" href="popup.css">
+  <script src="marked.min.js"></script>
+  <script src="security.js"></script>
+  <script src="page-context.js"></script>
+  <script src="ai-client.js"></script>
+  <script src="context-planner.js"></script>
+</head>
+<body>
+  <header class="app-header">
+    <div class="app-title"><strong>页读</strong></div>
+    <div class="header-actions">
+      <button id="clearBtn" class="icon-button" type="button" aria-label="清空会话" title="清空会话">
+        <svg viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2m-9 0 1 15h8l1-15M10 10v7m4-7v7"/></svg>
+      </button>
+      <button id="settingsBtn" class="icon-button" type="button" aria-label="打开设置" title="打开设置">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1-2.8 2.8-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.6v.2h-4V21a1.7 1.7 0 0 0-1-1.6 1.7 1.7 0 0 0-1.9.3l-.1.1L4.2 17l.1-.1a1.7 1.7 0 0 0 .3-1.9A1.7 1.7 0 0 0 3 14H2.8v-4H3a1.7 1.7 0 0 0 1.6-1 1.7 1.7 0 0 0-.3-1.9L4.2 7 7 4.2l.1.1a1.7 1.7 0 0 0 1.9.3A1.7 1.7 0 0 0 10 3V2.8h4V3a1.7 1.7 0 0 0 1 1.6 1.7 1.7 0 0 0 1.9-.3l.1-.1L19.8 7l-.1.1a1.7 1.7 0 0 0-.3 1.9 1.7 1.7 0 0 0 1.6 1h.2v4H21a1.7 1.7 0 0 0-1.6 1Z"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main id="chatArea" class="chat-area" aria-live="polite"></main>
+  <section id="presetBar" class="preset-bar" aria-label="快捷指令"></section>
+
+  <footer class="composer">
+    <div id="pageStrip" class="page-context" data-status="detecting" title="">
+      <span class="status-dot" aria-hidden="true"></span>
+      <span id="pageLine" class="page-line">检测中 · 正在读取当前网页</span>
+      <button id="refreshPageBtn" class="icon-button small" type="button" aria-label="重新检测当前网页" title="重新检测当前网页">
+        <svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.7L20 8m0-5v5h-5"/></svg>
+      </button>
+    </div>
+    <div class="input-box">
+      <label class="sr-only" for="userInput">询问当前网页</label>
+      <textarea id="userInput" rows="1" placeholder="询问当前网页…"></textarea>
+      <button id="sendBtn" class="send-button" type="button" aria-label="发送">
+        <svg class="send-icon" viewBox="0 0 24 24"><path d="M12 19V5m-6 6 6-6 6 6"/></svg>
+        <svg class="stop-icon" viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="1"/></svg>
+      </button>
+    </div>
+  </footer>
+  <script src="popup.js"></script>
+</body>
+</html>

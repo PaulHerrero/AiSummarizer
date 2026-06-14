@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>页读设置</title>
+  <link rel="stylesheet" href="options.css">
+  <script src="security.js"></script>
+</head>
+<body>
+  <aside class="settings-sidebar"><strong>页读设置</strong><nav id="settingsNav" class="tabs" aria-label="设置分区" role="tablist">
+    <button class="tab active" data-section="connection" type="button" role="tab" aria-selected="true">模型连接</button>
+    <button class="tab" data-section="context" type="button" role="tab" aria-selected="false">上下文处理</button>
+    <button class="tab" data-section="privacy" type="button" role="tab" aria-selected="false">隐私与安全</button>
+    <button class="tab" data-section="appearance" type="button" role="tab" aria-selected="false">外观</button>
+    <button class="tab" data-section="shortcuts" type="button" role="tab" aria-selected="false">快捷指令</button>
+  </nav></aside>
+
+  <main class="settings-main">
+    <header class="section-header">
+      <div><h1 id="sectionTitle">模型连接</h1><p id="sectionDescription">连接你的 OpenAI 兼容模型服务。</p></div>
+      <button id="saveBtn" class="primary-button" type="button">保存更改</button>
+    </header>
+
+    <section class="settings-section active" data-panel="connection">
+      <div class="form-stack">
+        <label class="field"><span>API 接口地址</span><input id="apiUrl" type="url" autocomplete="off"><small>必须使用 HTTPS，本地开发地址可使用 HTTP。</small></label>
+        <div class="two-column">
+          <label class="field"><span>API Key</span><div class="input-action"><input id="apiKey" type="password" autocomplete="off"><button id="toggleApiKeyBtn" class="icon-action" type="button" aria-label="显示 API Key" title="显示 API Key"><svg class="eye-open" viewBox="0 0 24 24"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg><svg class="eye-closed" viewBox="0 0 24 24"><path d="m3 3 18 18M10.6 10.7a2 2 0 0 0 2.7 2.7M9.9 5.2A11 11 0 0 1 12 5c6.5 0 10 7 10 7a16 16 0 0 1-2.1 3M6.6 6.7C3.8 8.5 2 12 2 12s3.5 7 10 7a10 10 0 0 0 4-.8"/></svg></button></div></label>
+          <label class="field"><span>模型名称</span><input id="apiModel" type="text" autocomplete="off"></label>
+        </div>
+        <div class="inline-action"><button id="testBtn" class="secondary-button" type="button">测试连接</button><small>测试只发送一条简短消息。</small></div>
+      </div>
+    </section>
+
+    <section class="settings-section" data-panel="context">
+      <fieldset class="radio-group">
+        <legend>允许的上下文长度</legend>
+        <label><input type="radio" name="contextWindowTokens" value="32768"><span><b>32K</b><small>适合较小模型</small></span></label>
+        <label><input type="radio" name="contextWindowTokens" value="131072"><span><b>128K</b><small>默认推荐</small></span><em>推荐</em></label>
+        <label><input type="radio" name="contextWindowTokens" value="262144"><span><b>256K</b><small>适合长报告与文档</small></span></label>
+        <label><input type="radio" name="contextWindowTokens" value="1048576"><span><b>1M</b><small>模型明确支持时使用</small></span></label>
+      </fieldset>
+      <p class="note">网页在预算内会完整一次发送；超出时自动分块并最终汇总。</p>
+    </section>
+
+    <section class="settings-section" data-panel="privacy">
+      <div class="settings-group">
+        <label class="setting-row"><span><b>允许第三方网页提取</b><small>仅本地提取失败时，将当前网页 URL 发送给 defuddle.md。</small></span><input id="allowThirdPartyExtraction" type="checkbox"><i class="switch" aria-hidden="true"></i></label>
+        <label class="setting-row"><span><b>导出配置时包含 API Key</b><small>默认关闭。开启后导出时仍会再次确认。</small></span><input id="includeApiKeyInExport" type="checkbox"><i class="switch" aria-hidden="true"></i></label>
+      </div>
+      <div class="settings-group config-group"><span><b>配置管理</b><small>导入或导出当前设置。</small></span><div class="button-row"><button id="exportBtn" class="secondary-button" type="button">导出配置</button><button id="importBtn" class="secondary-button" type="button">导入配置</button><input id="importFile" type="file" accept=".json" hidden></div></div>
+    </section>
+
+    <section class="settings-section" data-panel="appearance">
+      <fieldset class="theme-picker">
+        <legend>主题色</legend>
+        <p>只改变强调色与交互状态，保持阅读界面安静清晰。</p>
+        <div class="theme-grid">
+          <label class="theme-option"><input type="radio" name="theme" value="pine"><span class="theme-swatch pine"></span><span><b>松墨</b><small>沉静、自然</small></span></label>
+          <label class="theme-option"><input type="radio" name="theme" value="indigo"><span class="theme-swatch indigo"></span><span><b>靛青</b><small>理性、专注</small></span></label>
+          <label class="theme-option"><input type="radio" name="theme" value="amber"><span class="theme-swatch amber"></span><span><b>琥珀</b><small>温暖、醒目</small></span></label>
+          <label class="theme-option"><input type="radio" name="theme" value="wisteria"><span class="theme-swatch wisteria"></span><span><b>紫藤</b><small>柔和、雅致</small></span></label>
+        </div>
+      </fieldset>
+      <fieldset class="font-picker">
+        <legend>字号</legend>
+        <p>调整侧边栏正文与摘要内容的显示大小。</p>
+        <div class="font-grid">
+          <label><input type="radio" name="fontSize" value="small"><span>小</span></label>
+          <label><input type="radio" name="fontSize" value="medium"><span>中</span></label>
+          <label><input type="radio" name="fontSize" value="standard"><span>标准</span></label>
+          <label><input type="radio" name="fontSize" value="large"><span>大</span></label>
+        </div>
+        <div class="font-preview"><small>预览</small><strong>可靠性来自明确边界与可恢复流程</strong><p>文章介绍了构建 AI 产品时最重要的工程原则。</p></div>
+      </fieldset>
+    </section>
+
+    <section class="settings-section" data-panel="shortcuts">
+      <button id="addPresetBtn" class="primary-button shortcut-add" type="button">添加指令</button>
+      <div id="presetList" class="shortcut-list" role="listbox" aria-label="快捷指令列表"></div>
+      <div id="shortcutEmpty" class="shortcut-empty">选择一个快捷指令进行编辑</div>
+      <div id="shortcutForm" class="shortcut-form" hidden>
+        <label class="field"><span>名称</span><input id="presetLabel" type="text" maxlength="40"></label>
+        <label class="field"><span>提示词</span><textarea id="presetPrompt" maxlength="4000"></textarea></label>
+        <div class="shortcut-actions"><div><button id="movePresetUpBtn" class="secondary-button" type="button">上移</button><button id="movePresetDownBtn" class="secondary-button" type="button">下移</button></div><button id="deletePresetBtn" class="danger-button" type="button">删除</button></div>
+      </div>
+    </section>
+  </main>
+  <div id="status" class="status-banner" role="status" aria-live="polite" aria-atomic="true" hidden></div>
+
+  <button id="backBtn" class="back-link" type="button">返回侧边栏</button>
+  <script src="options.js"></script>
+</body>
+</html>

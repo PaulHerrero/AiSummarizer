@@ -1,0 +1,11 @@
+.superpowers/
+.codex/
+design-assets/
+node_modules/
+*.log
+*.pem
+*.key
+.env
+.env.*
+page-brief-settings.json
+AiSummarizer_Settings.json
