@@ -23,6 +23,23 @@ userInput.addEventListener('keydown', (event) => {
   }
 });
 
+const FONT_SIZES = ['small', 'medium', 'standard', 'large'];
+function applyFontSize(size) {
+  document.documentElement.dataset.fontSize = size;
+  settings.fontSize = size;
+  chrome.storage.local.set({ fontSize: size });
+}
+function zoomIn() {
+  const current = FONT_SIZES.indexOf(settings.fontSize || 'standard');
+  if (current < FONT_SIZES.length - 1) applyFontSize(FONT_SIZES[current + 1]);
+}
+function zoomOut() {
+  const current = FONT_SIZES.indexOf(settings.fontSize || 'standard');
+  if (current > 0) applyFontSize(FONT_SIZES[current - 1]);
+}
+document.getElementById('zoomInBtn').addEventListener('click', zoomIn);
+document.getElementById('zoomOutBtn').addEventListener('click', zoomOut);
+
 function resizeInput() {
   userInput.style.height = 'auto';
   userInput.style.height = `${Math.min(userInput.scrollHeight, 130)}px`;
@@ -108,7 +125,7 @@ function addMessage(role, text, retry) {
   wrapper.appendChild(message);
   const actions = document.createElement('div');
   actions.className = 'message-actions';
-  if (text) actions.appendChild(makeAction('复制', () => navigator.clipboard.writeText(text), '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M15 9V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h3"/></svg>'));
+  if (text) actions.appendChild(makeAction('复制', () => navigator.clipboard.writeText(message.textContent || ''), '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M15 9V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h3"/></svg>'));
   if (retry) actions.appendChild(makeAction('重试', retry));
   if (actions.childElementCount) wrapper.appendChild(actions);
   chatArea.appendChild(wrapper);
