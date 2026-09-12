@@ -114,6 +114,8 @@ function makeAction(label, handler, icon = '') {
   return button;
 }
 
+const COPY_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M15 9V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h3"/></svg>';
+
 function addMessage(role, text, retry) {
   chatArea.querySelector('.welcome')?.remove();
   const wrapper = document.createElement('article');
@@ -125,12 +127,103 @@ function addMessage(role, text, retry) {
   wrapper.appendChild(message);
   const actions = document.createElement('div');
   actions.className = 'message-actions';
-  if (text) actions.appendChild(makeAction('复制', () => navigator.clipboard.writeText(message.textContent || ''), '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M15 9V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h3"/></svg>'));
+  if (text) actions.appendChild(makeAction('复制', () => navigator.clipboard.writeText(message.textContent || ''), COPY_ICON));
   if (retry) actions.appendChild(makeAction('重试', retry));
   if (actions.childElementCount) wrapper.appendChild(actions);
   chatArea.appendChild(wrapper);
   chatArea.scrollTop = chatArea.scrollHeight;
   return message;
+}
+
+// 流式回答视图：思考过程实时打印，正式内容出现后自动折叠思考过程
+function createAssistantStream() {
+  chatArea.querySelector('.welcome')?.remove();
+
+  const wrapper = document.createElement('article');
+  wrapper.className = 'message-wrap assistant';
+  const message = document.createElement('div');
+  message.className = 'message';
+
+  const thinking = document.createElement('details');
+  thinking.className = 'thinking';
+  thinking.dataset.state = 'streaming';
+  thinking.open = true;
+  const summary = document.createElement('summary');
+  summary.className = 'thinking-summary';
+  summary.textContent = '正在思考…';
+  const body = document.createElement('div');
+  body.className = 'thinking-body';
+  const status = document.createElement('div');
+  status.className = 'thinking-status';
+  status.hidden = true;
+  const stream = document.createElement('div');
+  stream.className = 'thinking-stream';
+  body.append(status, stream);
+  thinking.append(summary, body);
+
+  const answer = document.createElement('div');
+  answer.className = 'answer';
+  message.append(thinking, answer);
+  wrapper.append(message);
+
+  const actions = document.createElement('div');
+  actions.className = 'message-actions';
+  wrapper.append(actions);
+  chatArea.append(wrapper);
+  chatArea.scrollTop = chatArea.scrollHeight;
+
+  let reasoning = '';
+  let answerStarted = false;
+  const scrollToBottom = () => { chatArea.scrollTop = chatArea.scrollHeight; };
+  const settleThinking = () => {
+    thinking.dataset.state = 'done';
+    summary.textContent = '思考过程';
+    thinking.open = false;
+    if (!reasoning) thinking.hidden = true;
+  };
+
+  return {
+    wrapper,
+    // 长网页分块时的进度提示，与思考过程同处一个折叠面板
+    setStatus(text, newRound = false) {
+      if (newRound && reasoning && !answerStarted) reasoning += '\n\n';
+      status.textContent = text;
+      status.hidden = !text;
+      scrollToBottom();
+    },
+    appendReasoning(delta) {
+      if (!delta) return;
+      reasoning += delta;
+      stream.textContent = reasoning;
+      status.hidden = true;
+      body.scrollTop = body.scrollHeight;
+      scrollToBottom();
+    },
+    renderAnswer(markdown) {
+      if (!answerStarted) {
+        answerStarted = true;
+        settleThinking();
+      }
+      renderMarkdown(answer, markdown);
+      scrollToBottom();
+    },
+    finish(text) {
+      if (!answerStarted) {
+        answerStarted = true;
+        settleThinking();
+        renderMarkdown(answer, text || '');
+      }
+      actions.appendChild(makeAction('复制', () => navigator.clipboard.writeText(answer.textContent || ''), COPY_ICON));
+      scrollToBottom();
+    },
+    fail(text, { retry, tone = 'danger' } = {}) {
+      settleThinking();
+      answer.className = tone === 'danger' ? 'stream-failure' : 'stream-note';
+      answer.textContent = text;
+      if (retry) actions.appendChild(makeAction('重试', retry));
+      scrollToBottom();
+    }
+  };
 }
 
 function setStreaming(streaming) {
@@ -152,41 +245,42 @@ async function sendPrompt(prompt, displayText = prompt) {
   }
 
   addMessage('user', displayText);
-  const message = addMessage('assistant', '正在连接模型…');
+  const view = createAssistantStream();
   activeRequest = new AbortController();
   setStreaming(true);
   try {
     const plan = ContextPlanner.createContextPlan(pageContent, settings.contextWindowTokens);
     let text;
     if (plan.mode === 'single') {
-      text = await requestText(`${prompt}\n\n请仅基于以下网页内容回答：\n${pageContent}`, message);
+      text = await requestText(`${prompt}\n\n请仅基于以下网页内容回答：\n${pageContent}`, view);
     } else {
       const partials = [];
       for (let index = 0; index < plan.chunks.length; index++) {
-        message.textContent = `正在阅读长网页 ${index + 1}/${plan.chunks.length}…`;
+        view.setStatus(`正在阅读长网页 ${index + 1}/${plan.chunks.length}…`, true);
         const partial = await requestText(
-          `你正在处理长网页的第 ${index + 1}/${plan.chunks.length} 部分。请提取与用户请求最相关的事实、观点、结构与关键细节，保留必要上下文，不要写开场白。\n\n用户请求：${prompt}\n\n网页片段：\n${plan.chunks[index]}`
+          `你正在处理长网页的第 ${index + 1}/${plan.chunks.length} 部分。请提取与用户请求最相关的事实、观点、结构与关键细节，保留必要上下文，不要写开场白。\n\n用户请求：${prompt}\n\n网页片段：\n${plan.chunks[index]}`,
+          view,
+          false
         );
         partials.push(`第 ${index + 1} 部分：\n${partial}`);
       }
-      message.textContent = '正在汇总全部片段…';
+      view.setStatus('正在汇总全部片段…', true);
       text = await requestText(
         `${prompt}\n\n以下是长网页各部分的忠实提炼。请合并重复信息、保留关键差异，生成完整最终回答：\n\n${partials.join('\n\n')}`,
-        message
+        view
       );
     }
-    renderMarkdown(message, text);
+    view.finish(text);
   } catch (error) {
     const cancelled = error.name === 'AbortError';
-    message.textContent = cancelled ? '已停止生成。' : `生成失败：${error.message}`;
-    message.closest('.message-wrap').className = `message-wrap ${cancelled ? 'assistant' : 'error'}`;
+    view.fail(cancelled ? '已停止生成。' : `生成失败：${error.message}`, { tone: cancelled ? 'muted' : 'danger' });
   } finally {
     activeRequest = null;
     setStreaming(false);
   }
 }
 
-function requestText(content, message) {
+function requestText(content, view, streamAnswer = true) {
   return AiClient.streamChat({
     apiUrl: settings.apiUrl,
     apiKey: settings.apiKey,
@@ -194,7 +288,8 @@ function requestText(content, message) {
     signal: activeRequest.signal,
     timeoutMs: 180000,
     messages: [{ role: 'user', content }],
-    onText: message ? (fullText) => renderMarkdown(message, fullText) : undefined
+    onReasoning: view ? (_reasoning, delta) => view.appendReasoning(delta) : undefined,
+    onText: view && streamAnswer ? (fullText) => view.renderAnswer(fullText) : undefined
   });
 }
 

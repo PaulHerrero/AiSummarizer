@@ -10,7 +10,7 @@ const presetLabel = document.getElementById('presetLabel');
 const presetPrompt = document.getElementById('presetPrompt');
 
 const sectionCopy = {
-  connection: ['模型连接', '连接你的 OpenAI 兼容模型服务。'],
+  connection: ['模型连接', '默认连接 DeepSeek，也可换成其他 OpenAI 兼容服务。'],
   context: ['上下文处理', '控制长网页如何发送给模型。'],
   privacy: ['隐私与安全', '管理网络权限和配置导出。'],
   appearance: ['外观', '选择适合你的阅读强调色。'],
@@ -169,7 +169,7 @@ function collectOptions() {
     apiUrl: document.getElementById('apiUrl').value,
     apiKey: document.getElementById('apiKey').value,
     apiModel: document.getElementById('apiModel').value,
-    contextWindowTokens: Number(selectedContext?.value || 131072),
+    contextWindowTokens: Number(selectedContext?.value || 1048576),
     theme: document.querySelector('input[name="theme"]:checked')?.value || 'pine',
     fontSize: document.querySelector('input[name="fontSize"]:checked')?.value || 'standard',
     allowThirdPartyExtraction: document.getElementById('allowThirdPartyExtraction').checked,
@@ -212,7 +212,8 @@ async function testConfig() {
     const response = await fetch(config.apiUrl, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${config.apiKey}` },
-      body: JSON.stringify({ model: config.apiModel, messages: [{ role: 'user', content: 'Hi' }], max_tokens: 5 }),
+      // 思考模式下的推理 token 会占用输出预算，max_tokens 过小会拿到空正文
+      body: JSON.stringify({ model: config.apiModel, messages: [{ role: 'user', content: 'Hi' }], max_tokens: 200 }),
       signal: controller.signal
     });
     if (!response.ok) throw new Error(`${response.status} ${response.statusText}`);

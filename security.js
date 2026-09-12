@@ -4,10 +4,10 @@
   root.Security = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this, function () {
   const DEFAULT_SETTINGS = Object.freeze({
-    apiUrl: 'https://api.openai.com/v1/chat/completions',
+    apiUrl: 'https://api.deepseek.com/chat/completions',
     apiKey: '',
-    apiModel: 'gpt-4.1-mini',
-    contextWindowTokens: 131072,
+    apiModel: 'deepseek-flash',
+    contextWindowTokens: 1048576,
     theme: 'pine',
     fontSize: 'standard',
     allowThirdPartyExtraction: false,

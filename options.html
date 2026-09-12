@@ -18,16 +18,16 @@
 
   <main class="settings-main">
     <header class="section-header">
-      <div><h1 id="sectionTitle">模型连接</h1><p id="sectionDescription">连接你的 OpenAI 兼容模型服务。</p></div>
+      <div><h1 id="sectionTitle">模型连接</h1><p id="sectionDescription">默认连接 DeepSeek，也可换成其他 OpenAI 兼容服务。</p></div>
       <button id="saveBtn" class="primary-button" type="button">保存更改</button>
     </header>
 
     <section class="settings-section active" data-panel="connection">
       <div class="form-stack">
-        <label class="field"><span>API 接口地址</span><input id="apiUrl" type="url" autocomplete="off"><small>必须使用 HTTPS，本地开发地址可使用 HTTP。</small></label>
+        <label class="field"><span>API 接口地址</span><input id="apiUrl" type="url" autocomplete="off"><small>必须使用 HTTPS，本地开发地址可使用 HTTP。DeepSeek 默认为 https://api.deepseek.com/chat/completions</small></label>
         <div class="two-column">
           <label class="field"><span>API Key</span><div class="input-action"><input id="apiKey" type="password" autocomplete="off"><button id="toggleApiKeyBtn" class="icon-action" type="button" aria-label="显示 API Key" title="显示 API Key"><svg class="eye-open" viewBox="0 0 24 24"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg><svg class="eye-closed" viewBox="0 0 24 24"><path d="m3 3 18 18M10.6 10.7a2 2 0 0 0 2.7 2.7M9.9 5.2A11 11 0 0 1 12 5c6.5 0 10 7 10 7a16 16 0 0 1-2.1 3M6.6 6.7C3.8 8.5 2 12 2 12s3.5 7 10 7a10 10 0 0 0 4-.8"/></svg></button></div></label>
-          <label class="field"><span>模型名称</span><input id="apiModel" type="text" autocomplete="off"></label>
+          <label class="field"><span>模型名称</span><input id="apiModel" type="text" autocomplete="off"><small>DeepSeek 可用 deepseek-flash 或 deepseek-v4-pro。</small></label>
         </div>
         <div class="inline-action"><button id="testBtn" class="secondary-button" type="button">测试连接</button><small>测试只发送一条简短消息。</small></div>
       </div>
@@ -37,9 +37,9 @@
       <fieldset class="radio-group">
         <legend>允许的上下文长度</legend>
         <label><input type="radio" name="contextWindowTokens" value="32768"><span><b>32K</b><small>适合较小模型</small></span></label>
-        <label><input type="radio" name="contextWindowTokens" value="131072"><span><b>128K</b><small>默认推荐</small></span><em>推荐</em></label>
+        <label><input type="radio" name="contextWindowTokens" value="131072"><span><b>128K</b><small>适合多数兼容模型</small></span></label>
         <label><input type="radio" name="contextWindowTokens" value="262144"><span><b>256K</b><small>适合长报告与文档</small></span></label>
-        <label><input type="radio" name="contextWindowTokens" value="1048576"><span><b>1M</b><small>模型明确支持时使用</small></span></label>
+        <label><input type="radio" name="contextWindowTokens" value="1048576"><span><b>1M</b><small>DeepSeek Flash 支持</small></span><em>推荐</em></label>
       </fieldset>
       <p class="note">网页在预算内会完整一次发送；超出时自动分块并最终汇总。</p>
     </section>

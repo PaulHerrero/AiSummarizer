@@ -43,6 +43,40 @@
     }
   }
 
+  function flattenReasoning(value) {
+    if (typeof value === 'string') return value;
+    if (Array.isArray(value)) return value.map(flattenReasoning).join('');
+    if (value && typeof value === 'object') return flattenReasoning(value.text || value.summary || value.content || '');
+    return '';
+  }
+
+  // 兼容各家推理模型（DeepSeek / Qwen / GLM / OpenRouter 等）的思维链字段
+  function extractReasoningText(data) {
+    if (!data || data === '[DONE]') return '';
+    try {
+      const json = JSON.parse(data);
+      const choice = json.choices?.[0] || {};
+      const delta = choice.delta || {};
+      const message = choice.message || {};
+      const candidates = [
+        delta.reasoning_content,
+        delta.reasoning,
+        delta.thinking,
+        delta.reasoning_details,
+        message.reasoning_content,
+        message.reasoning,
+        message.reasoning_details
+      ];
+      for (const candidate of candidates) {
+        const text = flattenReasoning(candidate);
+        if (text) return text;
+      }
+      return '';
+    } catch {
+      return '';
+    }
+  }
+
   async function streamChat(options) {
     const controller = new AbortController();
     const externalSignal = options.signal;
@@ -50,6 +84,7 @@
     externalSignal?.addEventListener('abort', abort, { once: true });
     const timeout = setTimeout(() => controller.abort(new DOMException('请求超时', 'TimeoutError')), options.timeoutMs || 90000);
     let text = '';
+    let reasoning = '';
     try {
       const response = await fetch(options.apiUrl, {
         method: 'POST',
@@ -66,6 +101,11 @@
       const decoder = new TextDecoder();
       const reader = response.body.getReader();
       const parser = new SseParser((data) => {
+        const reasoningDelta = extractReasoningText(data);
+        if (reasoningDelta) {
+          reasoning += reasoningDelta;
+          options.onReasoning?.(reasoning, reasoningDelta);
+        }
         const delta = extractDeltaText(data);
         if (delta) {
           text += delta;
@@ -87,5 +127,5 @@
     }
   }
 
-  return { EmptyResponseError, SseParser, extractDeltaText, streamChat };
+  return { EmptyResponseError, SseParser, extractDeltaText, extractReasoningText, streamChat };
 });
